@@ -1,0 +1,18 @@
+{
+  "name": "GuaguaTime RD",
+  "short_name": "GuaguaTime",
+  "description": "Simulador de rutas y costos del transporte público dominicano",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f5f0e8",
+  "theme_color": "#c8441a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚌</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <title>GuaguaTime RD 🚌</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --bg: #f5f0e8;
+      --bg2: #ede8dc;
+      --surface: #ffffff;
+      --surface2: #faf7f2;
+      --border: #d4c9b0;
+      --text: #1a1410;
+      --text2: #5a4f3a;
+      --text3: #8a7f6a;
+      --accent: #c8441a;
+      --accent2: #e85d20;
+      --accent3: #f4a237;
+      --green: #2d7d46;
+      --blue: #1a5fa8;
+      --purple: #7b3fa0;
+      --shadow: rgba(0,0,0,0.08);
+      --shadow2: rgba(0,0,0,0.15);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-head: 'Georgia', 'Times New Roman', serif;
+      --font-body: 'Trebuchet MS', 'Segoe UI', sans-serif;
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f0d0a;
+      --bg2: #1a1710;
+      --surface: #211e17;
+      --surface2: #2a261d;
+      --border: #3a3428;
+      --text: #f0e8d5;
+      --text2: #c0b090;
+      --text3: #807060;
+      --accent: #e85d20;
+      --accent2: #f4a237;
+      --accent3: #ffd166;
+      --green: #4caf70;
+      --blue: #5ba3e8;
+      --shadow: rgba(0,0,0,0.4);
+      --shadow2: rgba(0,0,0,0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background var(--transition), color var(--transition);
+      line-height: 1.5;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 0 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px var(--shadow2);
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-family: var(--font-head);
+      font-size: 1.4rem;
+      font-weight: bold;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .logo span { font-size: 1.6rem; }
+
+    nav {
+      display: flex;
+      gap: 0.3rem;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: none;
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-family: var(--font-body);
+      transition: background var(--transition);
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .theme-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--transition);
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.35); }
+
+    /* ===== MAIN ===== */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    /* ===== SECCIONES ===== */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ===== ALERTAS ===== */
+    .alerts-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.2rem;
+      align-items: center;
+    }
+
+    .alerts-label {
+      font-size: 0.75rem;
+      color: var(--text3);
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .alert-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      border: 1.5px solid;
+      cursor: pointer;
+      transition: all var(--transition);
+      user-select: none;
+    }
+
+    .alert-tag.lluvia { border-color: #1a5fa8; color: #1a5fa8; background: rgba(26,95,168,0.08); }
+    .alert-tag.pico   { border-color: #c8441a; color: #c8441a; background: rgba(200,68,26,0.08); }
+    .alert-tag.paro   { border-color: #7b3fa0; color: #7b3fa0; background: rgba(123,63,160,0.08); }
+
+    .alert-tag.active.lluvia { background: #1a5fa8; color: #fff; }
+    .alert-tag.active.pico   { background: #c8441a; color: #fff; }
+    .alert-tag.active.paro   { background: #7b3fa0; color: #fff; }
+
+    [data-theme="dark"] .alert-tag.lluvia { border-color: var(--blue); color: var(--blue); }
+    [data-theme="dark"] .alert-tag.pico   { border-color: var(--accent2); color: var(--accent2); }
+    [data-theme="dark"] .alert-tag.paro   { border-color: #c080e0; color: #c080e0; }
+    [data-theme="dark"] .alert-tag.active.lluvia { background: var(--blue); color: #fff; }
+    [data-theme="dark"] .alert-tag.active.pico   { background: var(--accent2); color: #fff; }
+    [data-theme="dark"] .alert-tag.active.paro   { background: #9050c0; color: #fff; }
+
+    /* ===== BUSCADOR ===== */
+    .search-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .search-title {
+      font-size: 1rem;
+      font-weight: bold;
+      color: var(--text2);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto;
+      gap: 0.6rem;
+      align-items: end;
+    }
+
+    @media (max-width: 640px) {
+      .search-row {
+        grid-template-columns: 1fr;
+      }
+      .swap-btn-wrap { display: flex; justify-content: center; }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface2);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      transition: border-color var(--transition), background var(--transition);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .swap-btn {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 50%;
+      width: 36px; height: 36px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+      align-self: flex-end;
+      flex-shrink: 0;
+    }
+    .swap-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: rotate(180deg); }
+
+    .search-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.4rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: bold;
+      transition: background var(--transition), transform var(--transition);
+      white-space: nowrap;
+      align-self: flex-end;
+      height: 38px;
+    }
+    .search-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+    .search-btn:active { transform: translateY(0); }
+
+    .error-msg {
+      color: var(--accent);
+      font-size: 0.82rem;
+      margin-top: 0.5rem;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* ===== RANKING ===== */
+    .sort-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .sort-label { font-size: 0.78rem; color: var(--text3); font-weight: bold; }
+    .sort-btn {
+      padding: 0.3rem 0.7rem;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--text2);
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: all var(--transition);
+    }
+    .sort-btn.active, .sort-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* ===== TARJETAS DE RUTAS ===== */
+    .routes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .route-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      box-shadow: 0 1px 4px var(--shadow);
+      transition: box-shadow var(--transition), border-color var(--transition);
+      position: relative;
+    }
+
+    .route-card:hover { box-shadow: 0 4px 16px var(--shadow2); border-color: var(--accent3); }
+    .route-card.best { border-left: 4px solid var(--green); }
+
+    .route-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .route-name {
+      font-family: var(--font-head);
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .route-badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 10px;
+      font-weight: bold;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-fast { background: rgba(45,125,70,0.15); color: var(--green); }
+    .badge-cheap { background: rgba(244,162,55,0.2); color: #9a6a00; }
+    [data-theme="dark"] .badge-cheap { color: var(--accent3); }
+
+    .route-meta {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 0.7rem;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+    }
+
+    .meta-icon { font-size: 1rem; }
+    .meta-val { font-weight: bold; color: var(--text); }
+    .meta-lbl { color: var(--text3); font-size: 0.78rem; }
+
+    .tramos-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .tramo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background: var(--bg2);
+      color: var(--text2);
+      border: 1px solid var(--border);
+    }
+
+    .route-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .conditions-list {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+
+    .cond-tag {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+    .cond-lluvia { background: rgba(26,95,168,0.15); color: #1a5fa8; }
+    .cond-pico   { background: rgba(200,68,26,0.15); color: #c8441a; }
+    .cond-paro   { background: rgba(123,63,160,0.15); color: #7b3fa0; }
+    [data-theme="dark"] .cond-lluvia { background: rgba(90,163,232,0.2); color: var(--blue); }
+    [data-theme="dark"] .cond-pico   { background: rgba(232,93,32,0.2); color: var(--accent2); }
+    [data-theme="dark"] .cond-paro   { background: rgba(192,128,224,0.2); color: #c080e0; }
+
+    .fav-btn {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.3rem 0.65rem;
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--text3);
+      display: flex; align-items: center; gap: 0.3rem;
+      transition: all var(--transition);
+      font-family: var(--font-body);
+      white-space: nowrap;
+    }
+    .fav-btn:hover { background: rgba(244,162,55,0.15); border-color: var(--accent3); color: #9a6a00; }
+    .fav-btn.saved { background: rgba(244,162,55,0.2); border-color: var(--accent3); color: #9a6a00; }
+    [data-theme="dark"] .fav-btn.saved { color: var(--accent3); border-color: var(--accent3); }
+
+    /* ===== FAVORITOS ===== */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text3);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 0.5rem; }
+    .empty-state p { font-size: 0.9rem; margin-top: 0.3rem; }
+
+    .fav-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.8rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .fav-info strong { font-size: 0.9rem; }
+    .fav-info small { font-size: 0.78rem; color: var(--text3); display: block; }
+
+    .fav-actions { display: flex; gap: 0.4rem; }
+
+    .btn-sm {
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: all var(--transition);
+      border: 1.5px solid var(--border);
+      background: var(--bg2);
+      color: var(--text2);
+    }
+    .btn-sm:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-sm.danger:hover { background: #c0392b; border-color: #c0392b; color: #fff; }
+
+    /* ===== MINI MAPA ===== */
+    .mapa-section h2 {
+      font-family: var(--font-head);
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .mapa-wrap {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      overflow-x: auto;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .mapa-wrap svg {
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* ===== INFO / REGLAS ===== */
+    .info-section h2 {
+      font-family: var(--font-head);
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .info-card h3 {
+      font-size: 0.95rem;
+      font-weight: bold;
+      margin-bottom: 0.6rem;
+      color: var(--accent);
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+
+    .info-card p, .info-card li {
+      font-size: 0.87rem;
+      color: var(--text2);
+      line-height: 1.6;
+      margin-bottom: 0.3rem;
+    }
+
+    .info-card ul { padding-left: 1.2rem; }
+
+    .transport-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .transport-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.82rem;
+    }
+
+    .transport-item .tipo { font-weight: bold; font-size: 0.9rem; margin-bottom: 0.2rem; }
+    .transport-item .precio { color: var(--green); font-weight: bold; }
+
+    /* ===== PAGE TITLE ===== */
+    .page-title {
+      font-family: var(--font-head);
+      font-size: 1.4rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* ===== LOADER ===== */
+    .loader {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text3);
+      font-style: italic;
+      display: none;
+    }
+    .loader.show { display: block; }
+
+    /* ===== RESULTS HEADER ===== */
+    .results-header {
+      margin-bottom: 0.8rem;
+    }
+
+    .results-header h3 {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      color: var(--text2);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--surface2);
+      border-top: 1.5px solid var(--border);
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.78rem;
+      color: var(--text3);
+      margin-top: 2rem;
+    }
+
+    footer strong { color: var(--accent); }
+
+    /* ===== MODO AHORRO ===== */
+    .savings-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+    }
+    .savings-toggle label { font-size: 0.75rem; cursor: pointer; color: rgba(255,255,255,0.8); }
+    .savings-toggle input { cursor: pointer; }
+
+    body.ahorro * { animation: none !important; transition: none !important; }
+    body.ahorro img { display: none; }
+
+    /* ===== ACCESIBILIDAD ===== */
+    :focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
+    }
+
+    @media (max-width: 480px) {
+      .logo { font-size: 1.1rem; }
+      .nav-btn { padding: 0.3rem 0.5rem; font-size: 0.75rem; }
+      .route-meta { gap: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header role="banner">
+  <div class="header-inner">
+    <div class="logo" aria-label="GuaguaTime RD">
+      <span aria-hidden="true">🚌</span> GuaguaTime RD
+    </div>
+    <nav role="navigation" aria-label="Secciones">
+      <button class="nav-btn active" data-section="buscar" aria-current="page">🔍 Buscar</button>
+      <button class="nav-btn" data-section="favoritos">⭐ Favoritos</button>
+      <button class="nav-btn" data-section="mapa">🗺️ Mapa</button>
+      <button class="nav-btn" data-section="info">ℹ️ Info</button>
+    </nav>
+    <div style="display:flex;align-items:center;gap:0.5rem;">
+      <div class="savings-toggle">
+        <input type="checkbox" id="ahorro-mode" aria-label="Modo ahorro de datos" />
+        <label for="ahorro-mode" title="Modo ahorro">💾</label>
+      </div>
+      <button class="theme-btn" id="theme-toggle" aria-label="Cambiar tema">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main role="main" id="main-content">
+
+  <!-- ===== BUSCAR ===== -->
+  <section class="section active" id="section-buscar" aria-label="Buscar rutas">
+
+    <div class="alerts-bar" role="group" aria-label="Alertas activas">
+      <span class="alerts-label">Alertas:</span>
+      <button class="alert-tag lluvia" data-alert="lluvia" aria-pressed="false">
+        🌧️ Lluvia
+      </button>
+      <button class="alert-tag pico" data-alert="pico" aria-pressed="false">
+        🚦 Hora pico
+      </button>
+      <button class="alert-tag paro" data-alert="paro" aria-pressed="false">
+        🛑 Paro/Huelga
+      </button>
+    </div>
+
+    <div class="search-card" role="search">
+      <div class="search-title">🗺️ ¿A dónde vas hoy?</div>
+      <div class="search-row">
+        <div class="field-group">
+          <label for="origen">Origen</label>
+          <select id="origen" name="origen" required aria-required="true">
+            <option value="">— Selecciona barrio —</option>
+          </select>
+        </div>
+
+        <div class="swap-btn-wrap">
+          <button class="swap-btn" id="swap-btn" aria-label="Intercambiar origen y destino" title="Intercambiar">⇄</button>
+        </div>
+
+        <div class="field-group">
+          <label for="destino">Destino</label>
+          <select id="destino" name="destino" required aria-required="true">
+            <option value="">— Selecciona barrio —</option>
+          </select>
+        </div>
+
+        <button class="search-btn" id="buscar-btn" aria-label="Buscar rutas disponibles">
+          🔍 Buscar
+        </button>
+      </div>
+      <div class="error-msg" id="error-msg" role="alert" aria-live="polite"></div>
+    </div>
+
+    <div class="loader" id="loader" aria-live="polite">⏳ Calculando rutas...</div>
+
+    <div id="results-area" aria-live="polite" aria-atomic="true"></div>
+
+  </section>
+
+  <!-- ===== FAVORITOS ===== -->
+  <section class="section" id="section-favoritos" aria-label="Rutas favoritas">
+    <div class="page-title">⭐ Mis Rutas Favoritas</div>
+    <div id="favs-area"></div>
+  </section>
+
+  <!-- ===== MAPA ===== -->
+  <section class="section mapa-section" id="section-mapa" aria-label="Mini mapa esquemático">
+    <div class="page-title">🗺️ Mini Mapa de Paradas</div>
+    <p style="font-size:0.85rem;color:var(--text3);margin-bottom:1rem;">Diagrama esquemático de los principales sectores y conexiones.</p>
+    <div class="mapa-wrap">
+      <svg id="mini-mapa" viewBox="0 0 700 420" width="700" height="420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa esquemático de rutas de transporte">
+        <title>Mapa esquemático de rutas GuaguaTime RD</title>
+        <!-- Líneas de conexión -->
+        <g id="lineas" stroke-width="2.5" fill="none" opacity="0.7"></g>
+        <!-- Nodos -->
+        <g id="nodos"></g>
+        <!-- Etiquetas -->
+        <g id="etiquetas"></g>
+      </svg>
+    </div>
+    <div style="margin-top:0.8rem;display:flex;gap:1.2rem;flex-wrap:wrap;">
+      <span style="font-size:0.75rem;color:var(--text3);display:flex;align-items:center;gap:0.3rem;">
+        <svg width="20" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#1a5fa8" stroke-width="2.5"/></svg> Guagua
+      </span>
+      <span style="font-size:0.75rem;color:var(--text3);display:flex;align-items:center;gap:0.3rem;">
+        <svg width="20" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#c8441a" stroke-width="2.5" stroke-dasharray="4,2"/></svg> Concho
+      </span>
+      <span style="font-size:0.75rem;color:var(--text3);display:flex;align-items:center;gap:0.3rem;">
+        <svg width="20" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#2d7d46" stroke-width="2.5"/></svg> Metro/Corredor
+      </span>
+    </div>
+  </section>
+
+  <!-- ===== INFO ===== -->
+  <section class="section info-section" id="section-info" aria-label="Información y reglas de cálculo">
+    <div class="page-title">ℹ️ ¿Cómo funciona?</div>
+
+    <article class="info-card">
+      <h3>📐 Reglas de Cálculo</h3>
+      <ul>
+        <li><strong>Tiempo base</strong> = suma de <em>tiempo_min</em> de cada tramo de la ruta.</li>
+        <li><strong>Con alertas activas:</strong> tiempo = tiempo_base × (1 + tiempo_pct / 100), redondeado al minuto.</li>
+        <li><strong>Costo total</strong> = suma de costos de tramos + suma de <em>costo_extra</em> de condiciones activas.</li>
+        <li><strong>Ranking por defecto:</strong> orden por tiempo total. Puedes cambiar a costo o transbordos.</li>
+        <li>Transbordos = número de tramos − 1.</li>
+      </ul>
+    </article>
+
+    <article class="info-card">
+      <h3>⚠️ Efecto de las Alertas</h3>
+      <ul>
+        <li>🌧️ <strong>Lluvia:</strong> +30% tiempo, +RD$15 costo extra.</li>
+        <li>🚦 <strong>Hora pico:</strong> +50% tiempo, +RD$10 costo extra.</li>
+        <li>🛑 <strong>Paro/Huelga:</strong> +80% tiempo, +RD$25 costo extra (escasez de transporte).</li>
+        <li>Las alertas son acumulativas: si llueve y es hora pico, ambos efectos se aplican.</li>
+      </ul>
+    </article>
+
+    <article class="info-card">
+      <h3>🚌 Tipos de Transporte</h3>
+      <div class="transport-grid" id="transport-grid"></div>
+    </article>
+
+    <article class="info-card">
+      <h3>💾 Datos y Privacidad</h3>
+      <p>Tus favoritos se guardan en el <strong>localStorage</strong> de tu navegador. No se envían datos a ningún servidor. La app funciona 100% offline.</p>
+    </article>
+  </section>
+
+</main>
+
+<footer role="contentinfo">
+  <strong>GuaguaTime RD</strong> 🚌 — Simulador de rutas del transporte público dominicano.
+  Sin backends. Sin frameworks. Solo HTML, CSS y JS puro. 🇩🇴
+</footer>
+
+<script type="module">
+
+// ============================================================
+// DATOS (simulando carga de JSON con fetch / data embebida)
+// ============================================================
+
+const BARRIOS = [
+  "Zona Colonial", "Gazcue", "Naco", "Piantini", "La Esperilla",
+  "Los Prados", "Bella Vista", "Mirador Norte", "Mirador Sur",
+  "Cristo Rey", "Villa Juana", "Villa Consuelo", "Los Alcarrizos",
+  "Santo Domingo Este", "Boca Chica", "San Isidro", "Herrera",
+  "Los Mina", "Ensanche Ozama", "Sabana Perdida",
+  "Arroyo Hondo", "Jardines del Norte", "Ensanche La Fe",
+  "Villa Mella", "La Caleta"
+];
+
+const TIPOS_TRANSPORTE = [
+  { tipo: "Guagua pública", emoji: "🚌", costo_base: 30, descripcion: "Rutas fijas urbanas" },
+  { tipo: "Concho (moto)", emoji: "🛵", costo_base: 50, descripcion: "Corto alcance, flexible" },
+  { tipo: "Carro público", emoji: "🚗", costo_base: 40, descripcion: "Rutas semi-fijas" },
+  { tipo: "Motoconcho", emoji: "🏍️", costo_base: 60, descripcion: "Acceso a callejones" },
+  { tipo: "Corredor BRT", emoji: "🚍", costo_base: 25, descripcion: "Santo Domingo Este ↔ Centro" },
+];
+
+const CONDICIONES = {
+  lluvia: { label: "Lluvia", emoji: "🌧️", tiempo_pct: 30, costo_extra: 15 },
+  pico:   { label: "Hora pico", emoji: "🚦", tiempo_pct: 50, costo_extra: 10 },
+  paro:   { label: "Paro/Huelga", emoji: "🛑", tiempo_pct: 80, costo_extra: 25 },
+};
+
+// Rutas entre pares de barrios (tabla de adyacencia simplificada)
+// Cada ruta tiene tramos: [tipo, tiempo_min, costo]
+const RUTAS_DB = {
+  "Zona Colonial|Gazcue": [
+    { nombre: "Guagua directa", tramos: [
+      { tipo: "Guagua pública", emoji: "🚌", desde: "Zona Colonial", hasta: "Gazcue", tiempo_min: 12, costo: 30 }
+    ]},
+    { nombre: "Concho por el malecón", tramos: [
+      { tipo: "Concho (moto)", emoji: "🛵", desde: "Zona Colonial", hasta: "Gazcue", tiempo_min: 8, costo: 50 }
+    ]},
+  ],
+  "Gazcue|Naco": [
+    { nombre: "Carro público directo", tramos: [
+      { tipo: "Carro público", emoji: "🚗", desde: "Gazcue", hasta: "Naco", tiempo_min: 15, costo: 40 }
+    ]},
+    { nombre: "Guagua + transbordo Bella Vista", tramos: [
+      { tipo: "Guagua pública", emoji: "🚌", desde: "Gazcue", hasta: "Bella Vista", tiempo_min: 10, costo: 30 },
+      { tipo: "Guagua pública", emoji: "🚌", desde: "Bella Vista", hasta: "Naco", tiempo_min: 12, costo: 30 }
+    ]},
+  ],
+  "Naco|Piantini": [
+    { nombre: "Concho directo", tramos: [
+      { tipo: "Concho (moto)", emoji: "🛵", desde: "Naco", hasta: "Piantini", tiempo_min: 7, costo: 50 }
+    ]},
+    { nombre: "Carro público", tramos: [
+      { tipo: "Carro público", emoji: "🚗", desde: "Naco", hasta: "Piantini", tiempo_min: 10, costo: 40 }
+    ]},
+  ],
+  "Santo Domingo Este|Zona Colonial": [
+    { nombre: "Corredor + Guagua", tramos: [
+      { tipo: "Corredor BRT", emoji: "🚍", desde: "Santo Domingo Este", hasta: "Ensanche Ozama", tiempo_min: 18, costo: 25 },
+      { tipo: "Guagua pública", emoji: "🚌", desde: "Ensanche Ozama", hasta: "Zona Colonial", tiempo_min: 15, costo: 30 }
+    ]},
+    { nombre: "Carro público directo", tramos: [
+      { tipo: "Carro público", emoji: "🚗", desde: "Santo Domingo Este", hasta: "Zona Colonial", tiempo_min: 35, costo: 40 }
+    ]},
+    { nombre: "Motoconcho rápido", tramos: [
+      { tipo: "Motoconcho", emoji: "🏍️", desde: "Santo Domingo Este", hasta: "Zona Colonial", tiempo_min: 28, costo: 120 }
+    ]},
+  ],
+  "Los Mina|Naco": [
+    { nombre: "Guagua vía Centro", tramos: [
+      { tipo: "Guagua pública", emoji: "🚌", desde: "Los Mina", hasta: "Villa Consuelo", tiempo_min: 20, costo: 30 },
+      { tipo: "Carro público", emoji: "🚗", desde: "Villa Consuelo", hasta: "Naco", tiempo_min: 18, costo: 40 }
+    ]},
+    { nombre: "Concho + Guagua", tramos: [
+      { tipo: "Concho (moto)", emoji: "🛵", desde: "Los Mina", hasta: "Ensanche Ozama", tiempo_min: 12, costo: 50 },
+      { tipo: "Guagua pública", emoji: "🚌", desde: "Ensanche Ozama", hasta: "Naco", tiempo_min: 25, costo: 30 }
+    ]},
+  ],
+  "Herrera|Bella Vista": [
+    { nombre: "Guagua directa", tramos: [
+      { tipo: "Guagua pública", emoji: "🚌", desde: "Herrera", hasta: "Bella Vista", tiempo_min: 30, costo: 30 }
+    ]},
+    { nombre: "Carro + transbordo", tramos: [
+      { tipo: "Carro público", emoji: "🚗", desde: "Herrera", hasta: "Cristo Rey", tiempo_min: 15, costo: 40 },
+      { tipo: "Carro público", emoji: "🚗", desde: "Cristo Rey", hasta: "Bella Vista", tiempo_min: 18, costo: 40 }
+    ]},
+  ],
+  "Villa Mella|Zona Colonial": [
+    { nombre: "Guagua + 2 transbordos", tramos: [
+      { tipo: "Guagua pública", emoji: "🚌", desde: "Villa Mella", hasta: "Los Prados", tiempo_min: 22, costo: 30 },
+      { tipo: "Guagua pública", emoji: "🚌", desde: "Los Prados", hasta: "Cristo Rey", tiempo_min: 15, costo: 30 },
+      { tipo: "Carro público", emoji: "🚗", desde: "Cristo Rey", hasta: "Zona Colonial", tiempo_min: 12, costo: 40 }
+    ]},
+    { nombre: "Motoconcho Express", tramos: [
+      { tipo: "Motoconcho", emoji: "🏍️", desde: "Villa Mella", hasta: "Zona Colonial", tiempo_min: 35, costo: 200 }
+    ]},
+  ],
+  "Boca Chica|Santo Domingo Este": [
+    { nombre: "Guagua directa", tramos: [
+      { tipo: "Guagua pública", emoji: "🚌", desde: "Boca Chica", hasta: "Santo Domingo Este", tiempo_min: 28, costo: 50 }
+    ]},
+    { nombre: "Carro público", tramos: [
+      { tipo: "Carro público", emoji: "🚗", desde: "Boca Chica", hasta: "Santo Domingo Este", tiempo_min: 22, costo: 60 }
+    ]},
+  ],
+  "Arroyo Hondo|Piantini": [
+    { nombre: "Concho directo", tramos: [
+      { tipo: "Concho (moto)", emoji: "🛵", desde: "Arroyo Hondo", hasta: "Piantini", tiempo_min: 10, costo: 60 }
+    ]},
+    { nombre: "Guagua", tramos: [
+      { tipo: "Guagua pública", emoji: "🚌", desde: "Arroyo Hondo", hasta: "Piantini", tiempo_min: 18, costo: 30 }
+    ]},
+  ],
+};
+
+// Función para generar rutas genéricas si no hay ruta exacta
+function generarRutasGenericas(origen, destino) {
+  const tiempos = [25, 38, 45];
+  const costos = [60, 80, 110];
+  return [
+    {
+      nombre: "Guagua + transbordo (Centro)",
+      tramos: [
+        { tipo: "Guagua pública", emoji: "🚌", desde: origen, hasta: "Centro", tiempo_min: Math.floor(tiempos[0]/2), costo: 30 },
+        { tipo: "Guagua pública", emoji: "🚌", desde: "Centro", hasta: destino, tiempo_min: Math.ceil(tiempos[0]/2), costo: 30 }
+      ]
+    },
+    {
+      nombre: "Carro público directo",
+      tramos: [
+        { tipo: "Carro público", emoji: "🚗", desde: origen, hasta: destino, tiempo_min: tiempos[1], costo: costos[1] }
+      ]
+    },
+    {
+      nombre: "Motoconcho rápido",
+      tramos: [
+        { tipo: "Motoconcho", emoji: "🏍️", desde: origen, hasta: destino, tiempo_min: tiempos[2] - 10, costo: costos[2] }
+      ]
+    },
+  ];
+}
+
+// ============================================================
+// LÓGICA DE CÁLCULO (determinista)
+// ============================================================
+
+function calcularRuta(ruta, alertasActivas) {
+  let tiempoBase = ruta.tramos.reduce((s, t) => s + t.tiempo_min, 0);
+  let costoBase  = ruta.tramos.reduce((s, t) => s + t.costo, 0);
+
+  let factorTiempo = 1;
+  let costoExtra   = 0;
+
+  for (const alerta of alertasActivas) {
+    const cond = CONDICIONES[alerta];
+    if (cond) {
+      factorTiempo += cond.tiempo_pct / 100;
+      costoExtra += cond.costo_extra;
+    }
+  }
+
+  const tiempoFinal = Math.round(tiempoBase * factorTiempo);
+  const costoFinal  = costoBase + costoExtra;
+  const transbordos = ruta.tramos.length - 1;
+
+  return { ...ruta, tiempoFinal, costoFinal, transbordos, alertasActivas: [...alertasActivas] };
+}
+
+function getRutas(origen, destino) {
+  const key1 = `${origen}|${destino}`;
+  const key2 = `${destino}|${origen}`;
+  const base = RUTAS_DB[key1] || RUTAS_DB[key2] || generarRutasGenericas(origen, destino);
+  return base;
+}
+
+// ============================================================
+// ESTADO
+// ============================================================
+
+let alertasActivas = new Set();
+let sortCriterio = "tiempo";
+let ultimosResultados = [];
+
+// ============================================================
+// FAVORITOS (localStorage)
+// ============================================================
+
+const FAV_KEY = "guaguatime_favs";
+
+function getFavs() {
+  try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveFavs(favs) {
+  localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+}
+
+function addFav(origen, destino, rutaNombre, tiempoFinal, costoFinal) {
+  const favs = getFavs();
+  const id = `${origen}|${destino}|${rutaNombre}`;
+  if (!favs.find(f => f.id === id)) {
+    favs.push({ id, origen, destino, rutaNombre, tiempoFinal, costoFinal, fecha: new Date().toLocaleDateString('es-DO') });
+    saveFavs(favs);
+  }
+}
+
+function removeFav(id) {
+  saveFavs(getFavs().filter(f => f.id !== id));
+}
+
+function isFav(origen, destino, rutaNombre) {
+  const id = `${origen}|${destino}|${rutaNombre}`;
+  return getFavs().some(f => f.id === id);
+}
+
+// ============================================================
+// RENDER RUTAS
+// ============================================================
+
+function ordenarRutas(rutas) {
+  return [...rutas].sort((a, b) => {
+    if (sortCriterio === "tiempo")      return a.tiempoFinal - b.tiempoFinal;
+    if (sortCriterio === "costo")       return a.costoFinal  - b.costoFinal;
+    if (sortCriterio === "transbordos") return a.transbordos - b.transbordos;
+    return 0;
+  });
+}
+
+function renderRutas(origen, destino, rutasCalc) {
+  ultimosResultados = rutasCalc;
+  const area = document.getElementById("results-area");
+  if (!rutasCalc.length) {
+    area.innerHTML = `<div class="empty-state"><div class="icon">😔</div><strong>Sin rutas disponibles</strong><p>Intenta con otro par origen-destino.</p></div>`;
+    return;
+  }
+
+  const ordenadas = ordenarRutas(rutasCalc);
+  const mejorIdx = 0; // el primero es el mejor según criterio
+
+  let html = `
+    <div class="results-header">
+      <h3>🚌 ${ordenadas.length} rutas de <em>${origen}</em> → <em>${destino}</em></h3>
+    </div>
+    <div class="sort-row">
+      <span class="sort-label">Ordenar:</span>
+      <button class="sort-btn ${sortCriterio==='tiempo'?'active':''}" data-sort="tiempo">⏱️ Tiempo</button>
+      <button class="sort-btn ${sortCriterio==='costo'?'active':''}" data-sort="costo">💰 Costo</button>
+      <button class="sort-btn ${sortCriterio==='transbordos'?'active':''}" data-sort="transbordos">🔄 Transbordos</button>
+    </div>
+    <div class="routes-list" role="list">
+  `;
+
+  ordenadas.forEach((r, i) => {
+    const isMejor = i === mejorIdx;
+    const esFav = isFav(origen, destino, r.nombre);
+    const favId = `${origen}|${destino}|${r.nombre}`;
+
+    const badges = [];
+    if (sortCriterio === "tiempo"      && i === 0) badges.push(`<span class="route-badge badge-fast">⚡ Más rápida</span>`);
+    if (sortCriterio === "costo"       && i === 0) badges.push(`<span class="route-badge badge-cheap">💰 Más barata</span>`);
+    if (sortCriterio === "transbordos" && i === 0) badges.push(`<span class="route-badge badge-fast">✅ Menos transbordos</span>`);
+
+    const condTags = r.alertasActivas.map(a =>
+      `<span class="cond-tag cond-${a}">${CONDICIONES[a].emoji} ${CONDICIONES[a].label}</span>`
+    ).join("");
+
+    const tramoChips = r.tramos.map(t =>
+      `<span class="tramo-chip">${t.emoji} ${t.tipo}: ${t.desde}→${t.hasta} (${t.tiempo_min}min · RD$${t.costo})</span>`
+    ).join("");
+
+    html += `
+      <article class="route-card ${isMejor ? 'best' : ''}" role="listitem" aria-label="Ruta ${r.nombre}">
+        <div class="route-header">
+          <div class="route-name">${r.nombre}</div>
+          <div>${badges.join('')}</div>
+        </div>
+        <div class="route-meta">
+          <div class="meta-item">
+            <span class="meta-icon">⏱️</span>
+            <span class="meta-val">${r.tiempoFinal} min</span>
+            <span class="meta-lbl">tiempo</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-icon">💰</span>
+            <span class="meta-val">RD$${r.costoFinal}</span>
+            <span class="meta-lbl">costo</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-icon">🔄</span>
+            <span class="meta-val">${r.transbordos}</span>
+            <span class="meta-lbl">transbordo${r.transbordos !== 1 ? 's' : ''}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-icon">🚌</span>
+            <span class="meta-val">${r.tramos.length}</span>
+            <span class="meta-lbl">tramo${r.tramos.length !== 1 ? 's' : ''}</span>
+          </div>
+        </div>
+        <div class="tramos-list">${tramoChips}</div>
+        <div class="route-footer">
+          <div class="conditions-list">${condTags || '<span style="font-size:0.75rem;color:var(--text3)">Sin alertas activas</span>'}</div>
+          <button class="fav-btn ${esFav ? 'saved' : ''}"
+            data-origen="${origen}" data-destino="${destino}"
+            data-nombre="${r.nombre}" data-tiempo="${r.tiempoFinal}" data-costo="${r.costoFinal}"
+            aria-label="${esFav ? 'Quitar de favoritos' : 'Guardar en favoritos'}: ${r.nombre}">
+            ${esFav ? '⭐ Guardada' : '☆ Guardar'}
+          </button>
+        </div>
+      </article>
+    `;
+  });
+
+  html += `</div>`;
+  area.innerHTML = html;
+
+  // Eventos sort
+  area.querySelectorAll('.sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sortCriterio = btn.dataset.sort;
+      renderRutas(origen, destino, ultimosResultados);
+    });
+  });
+
+  // Eventos fav
+  area.querySelectorAll('.fav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const { origen: o, destino: d, nombre, tiempo, costo } = btn.dataset;
+      const id = `${o}|${d}|${nombre}`;
+      if (isFav(o, d, nombre)) {
+        removeFav(id);
+        btn.classList.remove('saved');
+        btn.textContent = '☆ Guardar';
+        btn.setAttribute('aria-label', `Guardar en favoritos: ${nombre}`);
+      } else {
+        addFav(o, d, nombre, parseInt(tiempo), parseInt(costo));
+        btn.classList.add('saved');
+        btn.textContent = '⭐ Guardada';
+        btn.setAttribute('aria-label', `Quitar de favoritos: ${nombre}`);
+      }
+    });
+  });
+}
+
+// ============================================================
+// RENDER FAVORITOS
+// ============================================================
+
+function renderFavs() {
+  const favs = getFavs();
+  const area = document.getElementById("favs-area");
+
+  if (!favs.length) {
+    area.innerHTML = `<div class="empty-state"><div class="icon">⭐</div><strong>No tienes rutas favoritas todavía</strong><p>Busca rutas y guárdalas con el botón ☆ Guardar.</p></div>`;
+    return;
+  }
+
+  area.innerHTML = favs.map(f => `
+    <div class="fav-card">
+      <div class="fav-info">
+        <strong>${f.rutaNombre}</strong>
+        <small>${f.origen} → ${f.destino} · ⏱️ ${f.tiempoFinal} min · 💰 RD$${f.costoFinal}</small>
+        <small>Guardada el ${f.fecha}</small>
+      </div>
+      <div class="fav-actions">
+        <button class="btn-sm" data-go-origen="${f.origen}" data-go-destino="${f.destino}" aria-label="Buscar esta ruta de nuevo">🔍 Buscar</button>
+        <button class="btn-sm danger" data-remove-fav="${f.id}" aria-label="Eliminar favorito ${f.rutaNombre}">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+
+  area.querySelectorAll('[data-remove-fav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      removeFav(btn.dataset.removeFav);
+      renderFavs();
+    });
+  });
+
+  area.querySelectorAll('[data-go-origen]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('origen').value = btn.dataset.goOrigen;
+      document.getElementById('destino').value = btn.dataset.goDestino;
+      navigateTo('buscar');
+      buscarRutas();
+    });
+  });
+}
+
+// ============================================================
+// RENDER TIPOS TRANSPORTE
+// ============================================================
+
+function renderTransportes() {
+  const grid = document.getElementById("transport-grid");
+  grid.innerHTML = TIPOS_TRANSPORTE.map(t => `
+    <div class="transport-item">
+      <div class="tipo">${t.emoji} ${t.tipo}</div>
+      <div>${t.descripcion}</div>
+      <div class="precio">Desde RD$${t.costo_base}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// MINI MAPA SVG
+// ============================================================
+
+const NODOS_MAPA = [
+  { id: "ZC",  label: "Zona Colonial",      x: 340, y: 300, color: "#c8441a" },
+  { id: "GZ",  label: "Gazcue",             x: 270, y: 250, color: "#1a5fa8" },
+  { id: "NK",  label: "Naco",               x: 200, y: 160, color: "#1a5fa8" },
+  { id: "PT",  label: "Piantini",           x: 160, y: 220, color: "#7b3fa0" },
+  { id: "BV",  label: "Bella Vista",        x: 230, y: 310, color: "#1a5fa8" },
+  { id: "MN",  label: "Mirador Norte",      x: 120, y: 130, color: "#2d7d46" },
+  { id: "CR",  label: "Cristo Rey",         x: 310, y: 190, color: "#c8441a" },
+  { id: "VJ",  label: "Villa Juana",        x: 390, y: 220, color: "#c8441a" },
+  { id: "LP",  label: "Los Prados",         x: 150, y: 80,  color: "#1a5fa8" },
+  { id: "LM",  label: "Los Mina",           x: 500, y: 260, color: "#2d7d46" },
+  { id: "EO",  label: "Ensanche Ozama",     x: 460, y: 310, color: "#2d7d46" },
+  { id: "SDE", label: "Sto. Dgo. Este",     x: 580, y: 280, color: "#2d7d46" },
+  { id: "HR",  label: "Herrera",            x: 80,  y: 280, color: "#c8441a" },
+  { id: "VM",  label: "Villa Mella",        x: 270, y: 50,  color: "#7b3fa0" },
+  { id: "AH",  label: "Arroyo Hondo",       x: 110, y: 200, color: "#1a5fa8" },
+  { id: "BC",  label: "Boca Chica",         x: 640, y: 360, color: "#2d7d46" },
+];
+
+const LINEAS_MAPA = [
+  { de: "ZC", a: "GZ",  tipo: "guagua" },
+  { de: "GZ", a: "BV",  tipo: "guagua" },
+  { de: "GZ", a: "NK",  tipo: "carro" },
+  { de: "NK", a: "PT",  tipo: "concho" },
+  { de: "NK", a: "MN",  tipo: "guagua" },
+  { de: "NK", a: "LP",  tipo: "guagua" },
+  { de: "PT", a: "AH",  tipo: "concho" },
+  { de: "AH", a: "HR",  tipo: "guagua" },
+  { de: "CR", a: "ZC",  tipo: "carro" },
+  { de: "CR", a: "VJ",  tipo: "concho" },
+  { de: "VJ", a: "EO",  tipo: "guagua" },
+  { de: "EO", a: "LM",  tipo: "guagua" },
+  { de: "EO", a: "SDE", tipo: "corredor" },
+  { de: "SDE", a: "BC", tipo: "guagua" },
+  { de: "LP", a: "VM",  tipo: "guagua" },
+  { de: "VM", a: "CR",  tipo: "guagua" },
+  { de: "BV", a: "HR",  tipo: "guagua" },
+  { de: "ZC", a: "EO",  tipo: "carro" },
+];
+
+function buildMiniMapa() {
+  const svgLineas   = document.getElementById("lineas");
+  const svgNodos    = document.getElementById("nodos");
+  const svgEtiquetas= document.getElementById("etiquetas");
+
+  const byId = {};
+  NODOS_MAPA.forEach(n => byId[n.id] = n);
+
+  const colores = { guagua: "#1a5fa8", concho: "#c8441a", carro: "#c8441a", corredor: "#2d7d46" };
+  const dashes  = { guagua: "none", concho: "5,3", carro: "5,3", corredor: "none" };
+
+  LINEAS_MAPA.forEach(l => {
+    const a = byId[l.de], b = byId[l.a];
+    const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1", a.x); line.setAttribute("y1", a.y);
+    line.setAttribute("x2", b.x); line.setAttribute("y2", b.y);
+    line.setAttribute("stroke", colores[l.tipo]);
+    line.setAttribute("stroke-dasharray", dashes[l.tipo]);
+    svgLineas.appendChild(line);
+  });
+
+  NODOS_MAPA.forEach(n => {
+    const circle = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    circle.setAttribute("cx", n.x); circle.setAttribute("cy", n.y);
+    circle.setAttribute("r", "7");
+    circle.setAttribute("fill", n.color);
+    circle.setAttribute("stroke", "#fff");
+    circle.setAttribute("stroke-width", "2");
+    svgNodos.appendChild(circle);
+
+    const text = document.createElementNS("http://www.w3.org/2000/svg","text");
+    text.setAttribute("x", n.x); text.setAttribute("y", n.y - 11);
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("font-size", "9");
+    text.setAttribute("fill", "currentColor");
+    text.setAttribute("font-family", "Trebuchet MS, sans-serif");
+    text.textContent = n.label;
+    svgEtiquetas.appendChild(text);
+  });
+}
+
+// ============================================================
+// NAVEGACIÓN
+// ============================================================
+
+function navigateTo(section) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.remove('active');
+    b.removeAttribute('aria-current');
+  });
+
+  const target = document.getElementById(`section-${section}`);
+  if (target) target.classList.add('active');
+
+  const btn = document.querySelector(`[data-section="${section}"]`);
+  if (btn) { btn.classList.add('active'); btn.setAttribute('aria-current', 'page'); }
+
+  if (section === 'favoritos') renderFavs();
+}
+
+// ============================================================
+// BUSCAR RUTAS
+// ============================================================
+
+let debounceTimer;
+
+function buscarRutas() {
+  const origen  = document.getElementById("origen").value;
+  const destino = document.getElementById("destino").value;
+  const errorEl = document.getElementById("error-msg");
+  const loader  = document.getElementById("loader");
+  const area    = document.getElementById("results-area");
+
+  errorEl.classList.remove('show');
+
+  if (!origen) {
+    errorEl.textContent = "⚠️ Por favor selecciona un origen.";
+    errorEl.classList.add('show');
+    return;
+  }
+  if (!destino) {
+    errorEl.textContent = "⚠️ Por favor selecciona un destino.";
+    errorEl.classList.add('show');
+    return;
+  }
+  if (origen === destino) {
+    errorEl.textContent = "⚠️ El origen y destino no pueden ser iguales.";
+    errorEl.classList.add('show');
+    return;
+  }
+
+  area.innerHTML = '';
+  loader.classList.add('show');
+
+  // Simular fetch asíncrono (debounce)
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    loader.classList.remove('show');
+    const rutas = getRutas(origen, destino);
+    const rutasCalc = rutas.map(r => calcularRuta(r, [...alertasActivas]));
+    renderRutas(origen, destino, rutasCalc);
+  }, 400);
+}
+
+// ============================================================
+// POBLAR SELECTS
+// ============================================================
+
+function poblarSelects() {
+  const origenSel  = document.getElementById("origen");
+  const destinoSel = document.getElementById("destino");
+
+  BARRIOS.sort().forEach(b => {
+    const o1 = document.createElement("option"); o1.value = b; o1.textContent = b; origenSel.appendChild(o1);
+    const o2 = document.createElement("option"); o2.value = b; o2.textContent = b; destinoSel.appendChild(o2);
+  });
+}
+
+// ============================================================
+// TEMA OSCURO
+// ============================================================
+
+function initTheme() {
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const saved = localStorage.getItem('guaguatime_theme');
+  const theme = saved || (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+  updateThemeBtn(theme);
+}
+
+function updateThemeBtn(theme) {
+  document.getElementById('theme-toggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+
+// ============================================================
+// INIT
+// ============================================================
+
+function init() {
+  poblarSelects();
+  renderTransportes();
+  buildMiniMapa();
+  initTheme();
+
+  // Navegación
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => navigateTo(btn.dataset.section));
+  });
+
+  // Tema
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('guaguatime_theme', next);
+    updateThemeBtn(next);
+  });
+
+  // Alertas
+  document.querySelectorAll('.alert-tag').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const alerta = btn.dataset.alert;
+      if (alertasActivas.has(alerta)) {
+        alertasActivas.delete(alerta);
+        btn.classList.remove('active');
+        btn.setAttribute('aria-pressed', 'false');
+      } else {
+        alertasActivas.add(alerta);
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+      }
+      // Re-calcular si hay resultados
+      const origen  = document.getElementById("origen").value;
+      const destino = document.getElementById("destino").value;
+      if (origen && destino && origen !== destino && ultimosResultados.length) {
+        const rutas = getRutas(origen, destino);
+        const rutasCalc = rutas.map(r => calcularRuta(r, [...alertasActivas]));
+        renderRutas(origen, destino, rutasCalc);
+      }
+    });
+  });
+
+  // Buscar
+  document.getElementById('buscar-btn').addEventListener('click', buscarRutas);
+
+  // Swap
+  document.getElementById('swap-btn').addEventListener('click', () => {
+    const o = document.getElementById('origen');
+    const d = document.getElementById('destino');
+    const tmp = o.value;
+    o.value = d.value;
+    d.value = tmp;
+  });
+
+  // Modo ahorro
+  document.getElementById('ahorro-mode').addEventListener('change', e => {
+    document.body.classList.toggle('ahorro', e.target.checked);
+    localStorage.setItem('guaguatime_ahorro', e.target.checked ? '1' : '0');
+  });
+  if (localStorage.getItem('guaguatime_ahorro') === '1') {
+    document.getElementById('ahorro-mode').checked = true;
+    document.body.classList.add('ahorro');
+  }
+
+  // Enter en selects
+  document.getElementById('origen').addEventListener('keydown', e => { if (e.key === 'Enter') buscarRutas(); });
+  document.getElementById('destino').addEventListener('keydown', e => { if (e.key === 'Enter') buscarRutas(); });
+}
+
+init();
+
+// PWA Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
