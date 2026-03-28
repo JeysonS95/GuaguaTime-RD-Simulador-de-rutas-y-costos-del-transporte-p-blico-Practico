@@ -2,26 +2,6 @@
 
 **Simulador de rutas y costos del transporte público dominicano**
 
----
-
-## 🚀 Cómo ejecutar
-
-```bash
-# Opción 1 — cualquier servidor estático
-npx serve .
-
-# Opción 2 — Python
-python -m http.server 8000
-
-# Opción 3 — VS Code Live Server
-# Abre index.html y presiona "Go Live"
-```
-
-Abre `http://localhost:8000` en tu navegador.
-
-> ⚠️ No abrir como `file://` (los módulos ES6 requieren servidor HTTP).
-
----
 
 ## 📋 Funcionalidades
 
